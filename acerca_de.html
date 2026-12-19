@@ -148,7 +148,13 @@
             <a href="https://paypal.me/jgbadia" class="btn" id="paypal-link">☕ Invítame a un café</a>
         </div>
 
-        <p class="footer">Gracias por ser parte de la comunidad Gym Routines, para cualquier duda o sugerencia estoy en gymroutinesapp@proton.me</p>
+                <p class="footer">
+            Gracias por ser parte de la comunidad Gym Routines, para cualquier duda o sugerencia estoy en gymroutinesapp@proton.me
+            <br>
+            <span style="font-size: 12px; opacity: 0.7;">
+                Versión <span id="app-version">—</span><span id="app-build"></span>
+            </span>
+        </p>
     </div>
       <script>
     // Esperamos a que la página termine de cargar para asegurarnos de que el botón existe
@@ -170,10 +176,29 @@
             window.parent.postMessage(message, '*');
           }
         });
-      } else {
+            } else {
         console.error('No se encontró el botón de PayPal');
       }
     });
+  </script>
+
+  <script>
+    // Mostrar versión y build de la app que llegan por query string (?v=1.4.2&b=42)
+    (function () {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const v = params.get('v');
+        const b = params.get('b');
+        if (v) {
+          document.getElementById('app-version').textContent = v;
+        }
+        if (b) {
+          document.getElementById('app-build').textContent = ` (${b})`;
+        }
+      } catch (e) {
+        // Navegadores muy antiguos sin URLSearchParams → se queda "—"
+      }
+    })();
   </script>
 </body>
 </html>
