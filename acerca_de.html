@@ -93,6 +93,78 @@
             color: var(--accent);
             text-decoration: underline;
         }
+                /* ── Changelog ─────────────────────────────────────────── */
+        .changelog {
+            background-color: var(--card-bg);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border: 1px solid rgba(0,0,0,0.05);
+            display: none; /* oculto por defecto */
+        }
+        .changelog.visible { display: block; }
+
+        .changelog h2 {
+            margin: 0 0 15px 0;
+            font-size: 22px;
+            text-align: center;
+            color: var(--accent);
+        }
+        .changelog .version-line {
+            text-align: center;
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 15px;
+        }
+        .changelog .release-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--text-color);
+            margin: 15px 0 10px 0;
+        }
+        .changelog ul {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 15px 0;
+        }
+        .changelog ul li {
+            color: var(--card-text);
+            font-size: 15px;
+            padding: 6px 0 6px 24px;
+            position: relative;
+            line-height: 1.5;
+        }
+        .changelog ul li::before {
+            content: "✨";
+            position: absolute;
+            left: 0;
+            font-size: 14px;
+        }
+        .changelog .toggle-btn {
+            display: block;
+            text-align: center;
+            background-color: var(--accent);
+            color: #fff !important;
+            padding: 12px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 16px;
+            margin-top: 15px;
+            cursor: pointer;
+            border: none;
+            width: 100%;
+            font-family: inherit;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .changelog .toggle-btn:hover { opacity: 0.9; }
+        .changelog .error-msg {
+            text-align: center;
+            color: #888;
+            font-size: 14px;
+            padding: 10px 0;
+        }
     </style>
 </head>
 <body>
@@ -148,6 +220,24 @@
             <a href="https://paypal.me/jgbadia" class="btn" id="paypal-link">☕ Invítame a un café</a>
         </div>
 
+                <div class="card">
+            <h2>Novedades</h2>
+            <p>¿Quieres saber qué ha cambiado en esta versión?</p>
+            <button class="toggle-btn" id="toggle-changelog" type="button">
+                🔔 Ver novedades
+            </button>
+        </div>
+
+        <div class="changelog" id="changelog-box">
+            <h2>Novedades</h2>
+            <div class="version-line">
+                Versión actual: <strong id="changelog-version">—</strong>
+            </div>
+            <div id="changelog-content">
+                <p class="error-msg">Cargando…</p>
+            </div>
+        </div>
+
                 <p class="footer">
             Gracias por ser parte de la comunidad Gym Routines, para cualquier duda o sugerencia estoy en gymroutinesapp@proton.me
             <br>
@@ -198,6 +288,147 @@
       } catch (e) {
         // Navegadores muy antiguos sin URLSearchParams → se queda "—"
       }
+    })();
+  </script>
+
+    <script>
+    // ── Changelog dinámico ─────────────────────────────────────────────
+    (function () {
+      const CHANGELOG_URL = 'https://elmetal666.github.io/gym-routines-privacidad/changelog.json';
+
+      const params = new URLSearchParams(window.location.search);
+      const currentVersion = params.get('v');
+
+      const toggleBtn = document.getElementById('toggle-changelog');
+      const box = document.getElementById('changelog-box');
+      const versionEl = document.getElementById('changelog-version');
+      const contentEl = document.getElementById('changelog-content');
+
+      // Si no hay versión (HTML abierto fuera de la app), desactivamos el botón
+      if (!currentVersion) {
+        toggleBtn.textContent = 'Versión no disponible';
+        toggleBtn.disabled = true;
+        toggleBtn.style.opacity = '0.5';
+        toggleBtn.style.cursor = 'not-allowed';
+        return;
+      }
+
+      versionEl.textContent = currentVersion;
+
+      let loaded = false;
+      let visible = false;
+
+      async function loadChangelog() {
+        if (loaded) return;
+        try {
+          const res = await fetch(CHANGELOG_URL, { cache: 'no-cache' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          loaded = true;
+
+          const entry = data[currentVersion];
+          if (!entry) {
+            contentEl.innerHTML =
+              '<p class="error-msg">No hay novedades registradas para esta versión.</p>';
+            return;
+          }
+
+          // Construir HTML de la entrada
+          let html = '';
+          if (entry.date) {
+            const d = new Date(entry.date);
+            const dateStr = d.toLocaleDateString('es-ES', {
+              day: 'numeric', month: 'long', year: 'numeric'
+            });
+            html += `<div class="version-line">📅 ${dateStr}</div>`;
+          }
+          if (entry.title) {
+            html += `<div class="release-title">${escapeHtml(entry.title)}</div>`;
+          }
+          if (Array.isArray(entry.changes) && entry.changes.length) {
+            html += '<ul>';
+            entry.changes.forEach(c => {
+              html += `<li>${escapeHtml(c)}</li>`;
+            });
+            html += '</ul>';
+          }
+
+          // Enlace "ver todas las versiones"
+          const allVersions = Object.keys(data).sort((a, b) =>
+            data[b].date && data[a].date ? data[b].date.localeCompare(data[a].date) : 0
+          );
+          if (allVersions.length > 1) {
+            html += `<div style="text-align:center; margin-top:10px;">
+              <a href="#" id="show-all-versions" style="color: var(--accent); font-size: 13px; text-decoration: underline;">
+                Ver todas las versiones (${allVersions.length})
+              </a>
+            </div>`;
+          }
+
+          contentEl.innerHTML = html;
+
+          // Botón "ver todas las versiones" → despliega el resto
+          const showAll = document.getElementById('show-all-versions');
+          if (showAll) {
+            showAll.addEventListener('click', function (e) {
+              e.preventDefault();
+              renderAllVersions(data, allVersions);
+              showAll.parentElement.style.display = 'none';
+            });
+          }
+        } catch (err) {
+          contentEl.innerHTML =
+            '<p class="error-msg">No se pudieron cargar las novedades. Inténtalo más tarde.</p>';
+          console.warn('Error cargando changelog', err);
+        }
+      }
+
+      function renderAllVersions(data, versions) {
+        let html = '';
+        versions.forEach(v => {
+          const entry = data[v];
+          if (!entry) return;
+          const isCurrent = v === currentVersion;
+          html += `<div class="release-title" style="margin-top: 20px;">
+            ${isCurrent ? '🟢 ' : ''}Versión ${escapeHtml(v)}
+            ${entry.date ? `<span style="font-weight: normal; font-size: 13px; color: #888;"> · ${entry.date}</span>` : ''}
+          </div>`;
+          if (entry.title) {
+            html += `<p style="margin: 4px 0 8px 0; color: var(--card-text); font-size: 14px;">
+              ${escapeHtml(entry.title)}
+            </p>`;
+          }
+          if (Array.isArray(entry.changes) && entry.changes.length) {
+            html += '<ul>';
+            entry.changes.forEach(c => {
+              html += `<li>${escapeHtml(c)}</li>`;
+            });
+            html += '</ul>';
+          }
+        });
+        contentEl.innerHTML = html;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      toggleBtn.addEventListener('click', function () {
+        visible = !visible;
+        if (visible) {
+          box.classList.add('visible');
+          toggleBtn.textContent = '🔼 Ocultar novedades';
+          loadChangelog();
+        } else {
+          box.classList.remove('visible');
+          toggleBtn.textContent = '🔔 Ver novedades';
+        }
+      });
     })();
   </script>
 </body>
