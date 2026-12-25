@@ -293,30 +293,11 @@
 
     <script>
     // ── Changelog dinámico ─────────────────────────────────────────────
-        (function () {
+    (function () {
       const CHANGELOG_URL = 'https://elmetal666.github.io/gym-routines-privacidad/changelog.json';
 
-      let currentVersion = new URLSearchParams(window.location.search).get('v');
-
-      // Si venimos en iframe (web), el search puede no estar disponible.
-      // Aceptamos también la versión por postMessage desde React.
-      window.addEventListener('message', function (event) {
-        try {
-          const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
-          if (data && data.type === 'APP_VERSION' && data.version) {
-            currentVersion = data.version;
-            const versionEl = document.getElementById('changelog-version');
-            if (versionEl) versionEl.textContent = currentVersion;
-            // Si ya se había intentado cargar, recargamos
-            const toggleBtn = document.getElementById('toggle-changelog');
-            if (toggleBtn && toggleBtn.dataset.loaded === '1') {
-              const evt = new Event('click');
-              toggleBtn.dispatchEvent(evt); // recarga
-              toggleBtn.dispatchEvent(evt); // vuelve a cerrar
-            }
-          }
-        } catch (e) {}
-      });
+      const params = new URLSearchParams(window.location.search);
+      const currentVersion = params.get('v');
 
       const toggleBtn = document.getElementById('toggle-changelog');
       const box = document.getElementById('changelog-box');
