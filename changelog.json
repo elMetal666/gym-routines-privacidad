@@ -1,4 +1,13 @@
 {
+  "4.3.5": {
+    "date": "2026-12-26",
+    "title": "NUEVA ACTUALIZACIÓN",
+    "changes": [
+      "🐛 Se corrigen los enlaces en el landing web.",
+      "🐛 Se corrige un bug por el cual las calorias calculadas se hinchaban, sobre todo en ejercicios con mucho peso.",
+      "🔧 Ahora, al ordenar mis rutinas, siempre queda en primer lugar la rutina en uso."
+    ]
+  },
   "4.3.4": {
     "date": "2026-12-24",
     "title": "Nueva actualización lista! Actualiza la app nada mas salga!",
