@@ -326,15 +326,30 @@
           const data = await res.json();
           loaded = true;
 
-          const entry = data[currentVersion];
-          if (!entry) {
-            contentEl.innerHTML =
-              '<p class="error-msg">No hay novedades registradas para esta versión.</p>';
-            return;
-          }
+          let entry = data[currentVersion];
+let fallbackNote = '';
+if (!entry) {
+  // La versión actual no está publicada todavía (probablemente es una beta).
+  // Mostramos la última versión publicada como referencia.
+  const allVersions = Object.keys(data).sort((a, b) =>
+    data[b].date && data[a].date ? data[b].date.localeCompare(data[a].date) : 0
+  );
+  const latestVersion = allVersions[0];
+  if (latestVersion) {
+    entry = data[latestVersion];
+    fallbackNote = `<p class="error-msg" style="font-size:13px; font-style:italic;">
+      Aún no hay novedades publicadas para la versión ${escapeHtml(currentVersion)}.<br>
+      Mostrando la última versión publicada (${escapeHtml(latestVersion)}):
+    </p>`;
+  } else {
+    contentEl.innerHTML =
+      '<p class="error-msg">No hay novedades registradas para esta versión.</p>';
+    return;
+  }
+}
 
           // Construir HTML de la entrada
-          let html = '';
+          let html = fallbackNote;
           if (entry.date) {
             const d = new Date(entry.date);
             const dateStr = d.toLocaleDateString('es-ES', {
