@@ -382,12 +382,12 @@ if (!entry) {
 
           contentEl.innerHTML = html;
 
-          // Botón "ver todas las versiones" → despliega el resto
+                    // Botón "ver todas las versiones" → despliega el resto
           const showAll = document.getElementById('show-all-versions');
           if (showAll) {
             showAll.addEventListener('click', function (e) {
               e.preventDefault();
-              renderAllVersions(data, allVersions);
+              renderAllVersions(data, allVersions, fallbackNote);
               showAll.parentElement.style.display = 'none';
             });
           }
@@ -398,8 +398,8 @@ if (!entry) {
         }
       }
 
-      function renderAllVersions(data, versions) {
-        let html = '';
+            function renderAllVersions(data, versions, fallbackNote) {
+        let html = fallbackNote || '';
         versions.forEach(v => {
           const entry = data[v];
           if (!entry) return;
