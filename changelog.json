@@ -8,6 +8,14 @@
       "🔧 Ahora, al ordenar mis rutinas, siempre queda en primer lugar la rutina en uso."
     ]
   },
+  "4.3.7": {
+    "date": "2026-12-26",
+    "title": "NUEVA ACTUALIZACIÓN",
+    "changes": [
+      "✨ Se añade persistencia a la carpeta elegida para exportar el archivo .fit a Garmin.",
+      "🐛 Se corrige un bug por el cual la app con pantalla bloqueada crasheaba, ademas hacia que el timer en el borrador de cardio se quedara a cero."
+    ]
+  },
   "4.3.4": {
     "date": "2026-12-24",
     "title": "Nueva actualización lista! Actualiza la app nada mas salga!",
